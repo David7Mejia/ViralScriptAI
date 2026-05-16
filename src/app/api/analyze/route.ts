@@ -1,21 +1,17 @@
-// app/api/analyze/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { streamObject } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { AnalysisSchema } from "@/types/analysis";
+import { supabase } from "@/lib/supabase";
 
 const ANALYZE_MODEL = process.env.ANALYZE_MODEL || "gpt-4o-mini";
 
 export async function POST(req: NextRequest) {
-  const { publicUrl, tiktokData, transcript } = await req.json();
-  console.log("incoming data>>>>>>>>>>>>>>>>>>>>>>", publicUrl, tiktokData);
+  const { transcript, postId, userId } = await req.json();
 
   if (typeof transcript !== "string" || transcript.trim().length === 0) {
-    console.error("❌ [/api/analyze] Missing transcript in request body.");
     return NextResponse.json({ error: "Transcript is required for analysis" }, { status: 400 });
   }
-
-  console.log("Using provided transcript (length):", transcript.length);
 
   const prompt =
     `Analyze this short social video TRANSCRIPT.\n` +
@@ -27,13 +23,40 @@ export async function POST(req: NextRequest) {
     schema: AnalysisSchema,
     prompt,
     onError: ({ error }) => {
-      console.error("❌ [streamObject] error:", error);
+      console.error("[streamObject] error:", error);
     },
-    onFinish: ({ error, usage }) => {
+    onFinish: async ({ object, error, usage }) => {
       if (error) {
-        console.warn("⚠️ [streamObject] finish with schema error:", error);
-      } else {
-        console.log("✅ [streamObject] finished. usage:", usage);
+        console.warn("[streamObject] finish with schema error:", error);
+        return;
+      }
+
+      // Persist completed analysis
+      if (postId && userId && object) {
+        try {
+          await supabase.from("analyses").upsert(
+            {
+              post_id: postId,
+              user_id: userId,
+              analysis_type: "text",
+              transcript,
+              sentiment: object.sentiment,
+              hook: object.structure?.hook,
+              problem: object.structure?.problem,
+              story: object.structure?.story,
+              payoff: object.structure?.payoff,
+              cta: object.structure?.cta,
+              topics: object.topics,
+              keywords: object.keywords,
+              summary: object.summary,
+              model_used: ANALYZE_MODEL,
+              tokens_used: usage?.totalTokens ?? null,
+            },
+            { onConflict: "post_id,user_id,analysis_type" }
+          );
+        } catch (dbError) {
+          console.error("[analyze] Failed to persist analysis:", dbError);
+        }
       }
     },
   });

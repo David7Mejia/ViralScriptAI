@@ -14,6 +14,8 @@ import type { TikTokApiResponse } from "../../types/apify";
 import { AnalysisSchema } from "@/types/analysis";
 import { experimental_useObject as useObject } from "@ai-sdk/react";
 import ProgressModal from "../ProgressModal";
+
+656
 const DashboardComponent = () => {
   const [url, setUrl] = useState<string>("");
   const [transcript, setTranscript] = useState<string>("");
@@ -43,7 +45,7 @@ const DashboardComponent = () => {
     setShowProgress(true);
   }, [step]);
 
-  // @ts-ignore - Complex type resolution for useObject
+  // Complex type resolution for useObject
   const {
     object,
     submit,
@@ -140,7 +142,7 @@ const DashboardComponent = () => {
           console.error("Error analyzing video:", e);
           setTranscript("");
           setAnalysis(null);
-          setStep("error");
+          setStep("error" );
         }
       } else {
         console.error("[Dashboard] Failed to fetch video data:", response.statusText);

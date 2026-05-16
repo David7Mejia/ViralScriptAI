@@ -1,15 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { AudioWaveform, BookOpen, Bot, Command, Frame, GalleryVerticalEnd, Map, PieChart, Settings2, SquareTerminal } from "lucide-react";
+import { Bot, Compass, FolderOpen, GalleryVerticalEnd, Search, Settings2, Users } from "lucide-react";
 
 import { NavMain } from "@/components/nav-main";
-import { NavProjects } from "@/components/nav-projects";
 import { NavUser } from "@/components/nav-user";
 import { TeamSwitcher } from "@/components/team-switcher";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "@/components/ui/sidebar";
-import { ModeToggle } from "@/components/ModeToggle"
-// This is sample data.
+import { ModeToggle } from "@/components/ModeToggle";
+
 const data = {
   user: {
     name: "shadcn",
@@ -22,119 +21,65 @@ const data = {
       logo: GalleryVerticalEnd,
       plan: "Enterprise",
     },
-    {
-      name: "Acme Corp.",
-      logo: AudioWaveform,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: Command,
-      plan: "Free",
-    },
   ],
   navMain: [
     {
       title: "Research",
       url: "/dashboard/research",
-      icon: SquareTerminal,
+      icon: Search,
       isActive: true,
       items: [
         {
-          title: "Competitor Analysis",
-          url: "/dashboard/research/competitor-analysis",
+          title: "Analyze Post",
+          url: "/dashboard/research",
         },
         {
-          title: "Starred",
-          url: "#",
-        },
-        {
-          title: "Starred",
-          url: "#",
+          title: "Discover",
+          url: "/dashboard/discover",
         },
       ],
     },
     {
-      title: "Brand Voice",
-      url: "#",
+      title: "Creators",
+      url: "/dashboard/creators",
+      icon: Users,
+      items: [
+        {
+          title: "All Creators",
+          url: "/dashboard/creators",
+        },
+        {
+          title: "Competitors",
+          url: "/dashboard/creators?label=competitor",
+        },
+      ],
+    },
+    {
+      title: "Collections",
+      url: "/dashboard/collections",
+      icon: FolderOpen,
+      items: [],
+    },
+    {
+      title: "AI Chat",
+      url: "/copilotkit",
       icon: Bot,
-      items: [
-        {
-          title: "Genesis",
-          url: "#",
-        },
-        {
-          title: "Explorer",
-          url: "#",
-        },
-        {
-          title: "Quantum",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "History",
-      url: "#",
-      icon: BookOpen,
-      items: [
-        {
-          title: "Introduction",
-          url: "#",
-        },
-        {
-          title: "Get Started",
-          url: "#",
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
-        },
-      ],
+      items: [],
     },
     {
       title: "Settings",
-      url: "#",
+      url: "/dashboard/settings",
       icon: Settings2,
       items: [
         {
           title: "General",
-          url: "#",
+          url: "/dashboard/settings",
         },
         {
-          title: "Team",
-          url: "#",
-        },
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
-          url: "#",
+          title: "API Keys",
+          url: "/dashboard/settings?tab=api-keys",
         },
       ],
-    },
-  ],
-  projects: [
-    {
-      name: "Design Engineering",
-      url: "#",
-      icon: Frame,
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: PieChart,
-    },
-    {
-      name: "Travel",
-      url: "#",
-      icon: Map,
     },
   ],
 };
@@ -147,7 +92,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
         <ModeToggle />
       </SidebarContent>
       <SidebarFooter>
