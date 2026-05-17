@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+*.png
+sandcastles/
+masterfiles/
+agent/
+.planning/
+.claude/
+.env
+.env.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+coverage/
