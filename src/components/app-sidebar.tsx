@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Bot, Compass, FolderOpen, GalleryVerticalEnd, Search, Settings2, Users } from "lucide-react";
+import { Bot, Compass, FileText, FolderOpen, GalleryVerticalEnd, LayoutGrid, Search, Settings2, Users } from "lucide-react";
 
 import { NavMain } from "@/components/nav-main";
 import { NavUser } from "@/components/nav-user";
@@ -53,6 +53,24 @@ const data = {
           url: "/dashboard/creators?label=competitor",
         },
       ],
+    },
+    {
+      title: "Videos",
+      url: "/dashboard/videos",
+      icon: LayoutGrid,
+      items: [],
+    },
+    {
+      title: "Channels",
+      url: "/dashboard/channels",
+      icon: Users,
+      items: [],
+    },
+    {
+      title: "Scripts",
+      url: "/dashboard/scripts",
+      icon: FileText,
+      items: [],
     },
     {
       title: "Collections",
