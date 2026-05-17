@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -22,7 +22,7 @@ type Creator = {
   label: string | null;
 };
 
-export default function CreatorsPage() {
+function CreatorsContent() {
   const searchParams = useSearchParams();
   const label = searchParams.get("label");
   const [creators, setCreators] = useState<Creator[]>([]);
@@ -139,5 +139,15 @@ export default function CreatorsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function CreatorsPage() {
+  // `useSearchParams()` requires a Suspense boundary to satisfy Next.js
+  // static-generation (CSR bailout) during `next build`.
+  return (
+    <Suspense fallback={null}>
+      <CreatorsContent />
+    </Suspense>
   );
 }
