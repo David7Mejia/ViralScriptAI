@@ -12,6 +12,7 @@ import { Play, ChevronDown, ChevronRight, Eye, Zap, MessageSquare, BookOpen, Mou
 import type { AnalysisResult, AnalysisItem } from "../../types/analysis";
 import type { TikTokApiResponse } from "../../types/apify";
 import { AnalysisSchema } from "@/types/analysis";
+import type { Schema } from "ai";
 import { experimental_useObject as useObject } from "@ai-sdk/react";
 import ProgressModal from "../ProgressModal";
 
@@ -53,7 +54,10 @@ const DashboardComponent = () => {
     isLoading: isStreaming,
   } = useObject({
     api: "/api/analyze",
-    schema: AnalysisSchema,
+    // Viewed through the SDK's shallow `Schema<AnalysisResult>` brand to avoid
+    // TypeScript's "instantiation excessively deep" ceiling (TS2589) on the
+    // nested AnalysisSchema generic; runtime behavior is unchanged.
+    schema: AnalysisSchema as unknown as Schema<AnalysisResult>,
   });
 
   useEffect(() => {

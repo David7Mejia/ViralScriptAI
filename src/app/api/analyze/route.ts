@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { streamObject } from "ai";
+import type { Schema } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { AnalysisSchema } from "@/types/analysis";
+import type { AnalysisResult } from "@/types/analysis";
 import { supabase } from "@/lib/supabase";
 
 const ANALYZE_MODEL = process.env.ANALYZE_MODEL || "gpt-4o-mini";
@@ -18,9 +20,15 @@ export async function POST(req: NextRequest) {
     `Return STRICT JSON with keys: sentiment, structure {hook,problem,story,payoff,cta}, topics[3-7], keywords[5-12], summary.\n\n` +
     `TRANSCRIPT:\n"""${transcript.slice(0, 8000)}"""`;
 
+  // The nested AnalysisSchema generic makes `streamObject`'s schema inference
+  // hit TypeScript's "instantiation excessively deep" ceiling (TS2589).
+  // Viewing the schema through the SDK's shallow `Schema<AnalysisResult>`
+  // brand keeps `RESULT` inference flat; at runtime the SDK still detects and
+  // validates it as the zod schema it actually is.
+  const analysisSchema = AnalysisSchema as unknown as Schema<AnalysisResult>;
   const result = streamObject({
     model: openai(ANALYZE_MODEL),
-    schema: AnalysisSchema,
+    schema: analysisSchema,
     prompt,
     onError: ({ error }) => {
       console.error("[streamObject] error:", error);

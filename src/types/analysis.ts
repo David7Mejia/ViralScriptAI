@@ -38,16 +38,23 @@ export type ColorMetric = {
   metricColor: string;
 };
 
-export const AnalysisSchema = z.object({
-  sentiment: z.enum(["positive", "neutral", "negative"]),
-  structure: z.object({
-    hook: z.string().default(""),
-    problem: z.string().default(""),
-    story: z.string().default(""),
-    payoff: z.string().default(""),
-    cta: z.string().default(""),
-  }),
-  topics: z.array(z.string()).max(12).default([]),
-  keywords: z.array(z.string()).max(24).default([]),
-  summary: z.string().default(""),
-});
+// Annotated with a shallow `z.ZodType<AnalysisResult, ..., unknown>` so that
+// consumers (Vercel AI SDK `streamObject` / `useObject`) infer `RESULT` from
+// the annotation instead of deep-walking the nested ZodDefault/ZodObject
+// generic chain — that walk hits TypeScript's "instantiation excessively
+// deep" ceiling (TS2589). The runtime schema is unchanged; `unknown` for the
+// input position keeps the per-field `.default()`s assignable.
+export const AnalysisSchema: z.ZodType<AnalysisResult, z.ZodTypeDef, unknown> =
+  z.object({
+    sentiment: z.enum(["positive", "neutral", "negative"]),
+    structure: z.object({
+      hook: z.string().default(""),
+      problem: z.string().default(""),
+      story: z.string().default(""),
+      payoff: z.string().default(""),
+      cta: z.string().default(""),
+    }),
+    topics: z.array(z.string()).max(12).default([]),
+    keywords: z.array(z.string()).max(24).default([]),
+    summary: z.string().default(""),
+  });
