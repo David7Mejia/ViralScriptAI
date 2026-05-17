@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireSession } from "@/lib/api-auth";
 import { supabase } from "@/lib/supabase";
+import { getOutlierScore } from "@/lib/outlier";
 
 export async function GET(
   _request: NextRequest,
@@ -11,15 +12,74 @@ export async function GET(
 
   const { id } = await params;
 
-  const { data: post, error: postError } = await supabase
+  // Fetch the post, joining the creator and (gracefully) the creator's
+  // baseline snapshot. If the creator_baselines table / migration 002 is not
+  // applied yet, retry without the JOIN so the page still renders.
+  const baseSelect =
+    "*, creator:creators(*), creator_baselines(median_views, median_engagement_rate, sample_size, computed_at)";
+
+  let { data: post, error: postError } = await supabase
     .from("posts")
-    .select("*, creator:creators(*)")
+    .select(baseSelect)
     .eq("id", id)
     .single();
+
+  if (postError) {
+    const retry = await supabase
+      .from("posts")
+      .select("*, creator:creators(*)")
+      .eq("id", id)
+      .single();
+    post = retry.data;
+    postError = retry.error;
+  }
 
   if (postError || !post) {
     return NextResponse.json({ error: "Post not found" }, { status: 404 });
   }
+
+  // Normalize: surface a computed `outlier_score` + the creator baseline
+  // snapshot. Degrades gracefully to null ("—" in the UI) when no baseline
+  // is available.
+  type BaselineRow = {
+    median_views?: number | null;
+    median_engagement_rate?: number | null;
+    sample_size?: number | null;
+    computed_at?: string | null;
+  };
+  type RawPost = Record<string, unknown> & {
+    views_count?: number | null;
+    outlier_score?: number | null;
+    creator_baselines?: BaselineRow[] | BaselineRow | null;
+  };
+
+  const raw = post as unknown as RawPost;
+  const baselineRow = Array.isArray(raw.creator_baselines)
+    ? raw.creator_baselines[0]
+    : raw.creator_baselines;
+  const baselineMedianViews = baselineRow?.median_views ?? null;
+  const computed = getOutlierScore(
+    raw.views_count ?? null,
+    baselineMedianViews
+  );
+
+  const { creator_baselines, ...restPost } = raw;
+  void creator_baselines;
+
+  const normalizedPost = {
+    ...restPost,
+    outlier_score: computed?.score ?? raw.outlier_score ?? null,
+    outlier_tier: computed?.tier ?? null,
+  };
+
+  const baseline = baselineRow
+    ? {
+        median_views: baselineRow.median_views ?? null,
+        median_engagement_rate: baselineRow.median_engagement_rate ?? null,
+        sample_size: baselineRow.sample_size ?? null,
+        computed_at: baselineRow.computed_at ?? null,
+      }
+    : null;
 
   // Fetch analyses for this post by this user
   const { data: analyses } = await supabase
@@ -36,7 +96,8 @@ export async function GET(
     .eq("post_id", id);
 
   return NextResponse.json({
-    post,
+    post: normalizedPost,
+    baseline,
     analyses: analyses ?? [],
     collections: collections?.map((cp) => ({
       ...cp.collection,
