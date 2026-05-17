@@ -2,6 +2,7 @@ import React from "react";
 import DashboardContainer from "../components/DashboardComponent";
 import Link from "next/link";
 import Head from "next/head";
+import { redirect } from "next/navigation";
 import { auth0 } from "../lib/auth0";
 const Home = async () => {
   const session = await auth0.getSession();
